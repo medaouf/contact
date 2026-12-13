@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>استمارة تأكيد الحضور</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #f3f6fa;
+      margin: 0;
+      padding: 20px;
+      color: #1f2937;
+      direction: rtl;
+      text-align: right;
+    }
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-top: 6px solid #1d4ed8;
+    }
+    h1.merged-title {
+      margin: 0 0 10px 0;
+      font-size: 23px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.45;
+    }
+    .sub {
+      color: #4b5563;
+      font-size: 14px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+    .req {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-weight: 700;
+      color: #1e40af;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    label:first-child {
+      margin-top: 0;
+    }
+    .field-note {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+    .checkbox-group {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 6px 12px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 !important;
+      padding: 4px 2px;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      cursor: pointer;
+    }
+    .checkbox-item input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      transform: scale(1.15);
+      cursor: pointer;
+    }
+    .email-error {
+      display: none;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .search-wrapper {
+      position: relative;
+    }
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 20;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+      display: none;
+    }
+    .suggestion-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .suggestion-item:hover {
+      background: #eff6ff;
+    }
+    .suggestion-meta {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .btn-clear {
+      margin-top: 8px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-submit {
+      width: 100%;
+      margin-top: 12px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 8px;
+      display: none;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .ok {
+      background: #dcfce7;
+      color: #166534;
+      display: block !important;
+    }
+    .err {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block !important;
+    }
+    /* Post-submission screen */
+    #thankYouScreen {
+      display: none;
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .check-badge {
+      width: 64px;
+      height: 64px;
+      line-height: 64px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 32px;
+      font-weight: bold;
+      margin: 0 auto 16px auto;
+    }
+    .thank-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    .thank-msg {
+      font-size: 15px;
+      color: #374151;
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+    .thank-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 16px auto 24px auto;
+      max-width: 520px;
+    }
+    .btn-return {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-return:hover {
+      background: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Merged Single Header Block -->
+    <div id="headerBlock">
+      <h1 class="merged-title" id="mainHeaderTitle">لقاءات العينة — اللقاء الأول للموسم 2026/2027</h1>
+      <p class="sub">نرجو أنكم تبرمجون المشاركة في اللقاء؛ ابحث عن اسمك لاسترجاع بياناتك المحفوظة تلقائياً وتعديل ما تغيّر منها، أو أدخل اسمك مباشرة إذا كنت مشاركاً جديداً. الحقول الموسومة بـ (<span class="req">*</span>) إجبارية.</p>
+    </div>
+    <!-- Event Date & Venue Notice -->
+<div style="margin: 12px 0 18px; padding: 12px 16px; border-right: 4px solid #1d4ed8; background-color: #f8fafc; border-radius: 6px; text-align: center; line-height: 1.7;">
+  <div style="font-weight: 700; color: #0f172a;">اللقاء يوم الجمعة 11 جانفي 2027 الموافق لـ 30 رجب 1448 هـ</div>
+  <div style="font-weight: 700; color: #1d4ed8; margin-top: 4px;">أغرم ن تجنينت ان شاء الله</div>
+</div>
+
+    <!-- Main Form -->
+    <form id="attendanceForm">
+      <!-- 1. Attendance -->
+      <div class="section-box">
+        <label id="attendanceLabel" for="attendance">نرجو أنكم تبرمجون المشاركة في اللقاء الأول للموسم 2026/2027 <span class="req">*</span></label>
+        <select id="attendance" required>
+          <option value="">-- اختر الإجابة --</option>
+          <option value="سأحضر ان شاء الله">سأحضر ان شاء الله</option>
+          <option value="لايمكنني الحضور">لايمكنني الحضور</option>
+          <option value="سأحضر ولكن غير مؤكد">سأحضر ولكن غير مؤكد</option>
+        </select>
+      </div>
+
+      <!-- 2. Profile Information (Auto-filled & Editable) -->
+      <div class="section-box">
+        <div class="section-title">البيانات الشخصية والمهنية </div>
+
+        <label for="nameInput">الاسم و اللقب <span class="req">*</span></label>
+        <div class="search-wrapper">
+          <input type="text" id="nameInput" autocomplete="off" required placeholder="ابدأ بكتابة الاسم واللقب للبحث أو الإضافة...">
+          <div id="suggestions" class="suggestions"></div>
+        </div>
+        <button type="button" class="btn-clear" onclick="clearProfile()">مسح الحقول لإدخال مشارك جديد</button>
+
+        <label for="email">البريد الالكتروني <span class="req">*</span></label>
+        <div class="field-note">البريد الشخصي وليس المهني</div>
+        <input type="email" id="email" required placeholder="example@gmail.com">
+        <div id="emailError" class="email-error">
+          يرجى إدخال البريد الإلكتروني الشخصي وليس المهني (يُمنع استخدام بريد @univ-ghardaia).
+        </div>
+
+        <label for="whatsapp">رقم هاتف الواتساب <span class="req">*</span></label>
+        <input type="text" id="whatsapp" required placeholder="05 / 06 / 07 ...">
+
+        <label for="faculty">كلية الانتماء</label>
+        <input type="text" id="faculty" placeholder="اسم الكلية">
+
+        <label for="role">الوظيفة <span class="req">*</span></label>
+        <select id="role" required>
+          <option value="">-- اختر الوظيفة --</option>
+          <option value="أستاذ">أستاذ</option>
+          <option value="إداري">إداري</option>
+        </select>
+
+        <label>المنصب أو العضوية في الهيئات العلمية</label>
+        <div class="field-note">يمكنكم اختيار أكثر من منصب أو عضوية (مثال: 2 إلى 4 مناصب)</div>
+        <div id="positionGroup" class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" name="position" value="الأمين العام"> <span>الأمين العام</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="أمين عام الكلية"> <span>أمين عام الكلية</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="نائب عميد"> <span>نائب عميد</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="نائب المدير"> <span>نائب المدير</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="خلية ضمان الجودة"> <span>خلية ضمان الجودة</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مسؤول ميدان"> <span>مسؤول ميدان</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مسؤول شعبة"> <span>مسؤول شعبة</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مسؤول التخصص"> <span>مسؤول التخصص</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="رئيس القسم"> <span>رئيس القسم</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="نائب رئيس القسم"> <span>نائب رئيس القسم</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="رئيس المجلس العلمي"> <span>رئيس المجلس العلمي</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="عضو في المجلس العلمي"> <span>عضو في المجلس العلمي</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="رئيس اللجنة العلمية للقسم"> <span>رئيس اللجنة العلمية للقسم</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="عضو اللجنة العلمية للقسم"> <span>عضو اللجنة العلمية للقسم</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="عضو مجلس تأديبي"> <span>عضو مجلس تأديبي</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مدير المخبر"> <span>مدير المخبر</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="عضو المجلس العلمي للمخبر"> <span>عضو المجلس العلمي للمخبر</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="رئيس مصلحة"> <span>رئيس مصلحة</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مسؤول مكتبة"> <span>مسؤول مكتبة</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="رئيس اللجنة البيداغوجية"> <span>رئيس اللجنة البيداغوجية</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="عضو اللجنة البيداغوجية"> <span>عضو اللجنة البيداغوجية</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="مسؤول جدع مشترك"> <span>مسؤول جدع مشترك</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="منسق خلية إراسموس"> <span>منسق خلية إراسموس</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="position" value="منصب آخر"> <span>منصب آخر</span></label>
+        </div>
+
+        <label for="positionDetail">منصب آخر لم يرد في القائمة أعلاه، أو لديكم وصف وتدقيق لمنصبكم الحالي، مثل: مسؤول شعبة الكيمياء</label>
+        <input type="text" id="positionDetail" placeholder="اكتب التدقيق أو المنصب الآخر هنا...">
+      </div>
+
+      <!-- 3. Meeting-Specific Questions (Not saved to permanent profile) -->
+      <div class="section-box">
+        <div class="section-title">فقرات اللقاء والمقترحات</div>
+
+        <label for="hasPublication">فقرة الإنتاج العلمي: هل لديكم إصدارات علمية أو مؤلفات أو أنشطة علمية تودون عرضها يوم اللقاء؟</label>
+        <select id="hasPublication" onchange="togglePubField()">
+          <option value="">-- اختر --</option>
+          <option value="نعم">نعم</option>
+          <option value="لا">لا</option>
+        </select>
+
+        <div id="pubDetailsBox" style="display:none;">
+          <label for="publicationInfo"> تفضلوا بعنوان المؤلف ومجاله أو تعريف عنه</label>
+          <textarea id="publicationInfo" placeholder="عنوان المؤلف أو النشاط العلمي، مجاله، وتعريف موجز عنه..."></textarea>
+        </div>
+
+        <label for="agendaSuggestions">تفضلوا بما لديكم من مواضيع أو فقرات أو ملاحظات أو حتى مساهمات تقترحون إدراجها في جدول أعمال اللقاء</label>
+        <textarea id="agendaSuggestions" placeholder="اكتب مقترحاتكم أو ملاحظاتكم هنا..."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-submit">تأكيد وإرسال</button>
+    </form>
+
+    <div id="status"></div>
+
+    <!-- Post-Submission Confirmation Screen -->
+    <div id="thankYouScreen">
+      <div class="check-badge">✓</div>
+      <div class="thank-title">تم تسجيل مشاركتكم بنجاح. شكراً لكم!</div>
+      <p class="thank-msg">لقد تم حفظ ردكم وتحديث بياناتكم في سجل اللقاء.</p>
+      <div id="attendingFollowupBox" class="thank-note">
+        إذا اخترتم الحضور (<strong>سأحضر ان شاء الله</strong>)، سنتواصل معكم عبر البريد الإلكتروني لاحقاً لموافاتكم بالمعلومات الإضافية الخاصة باللقاء.
+      </div>
+      <button type="button" class="btn-return" onclick="returnToForm()">العودة لتسجيل مشارك آخر</button>
+    </div>
+  </div>
+
+  <script>
+    let directory = [];
+    let currentMeetingTitle = 'اللقاء الأول للموسم 2026/2027';
+
+    // ===== PASTE YOUR APPS SCRIPT /exec LINK HERE =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxq7QAJ3TzfP-Xz3HIsnsUkztm2ksqegh-Mjp3aEzP29GSvBHnxVaCVXCKNLWMQhear/exec';
+
+    function callApi(action, payload) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || null })
+      }).then(function(r) { return r.json(); });
+    }
+
+    const form = document.getElementById('attendanceForm');
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+
+    // Prevent Enter key from accidentally submitting the form when typing in inputs
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
+        e.preventDefault();
+      }
+    });
+
+    function isForbiddenEmail(val) {
+      return val.trim().toLowerCase().includes('@univ-ghardaia');
+    }
+
+    function validateEmailField() {
+      if (isForbiddenEmail(emailInput.value)) {
+        emailError.style.display = 'block';
+        emailInput.setCustomValidity('يرجى إدخال البريد الإلكتروني الشخصي وليس المهني');
+        return false;
+      } else {
+        emailError.style.display = 'none';
+        emailInput.setCustomValidity('');
+        return true;
+      }
+    }
+
+    emailInput.addEventListener('input', validateEmailField);
+    emailInput.addEventListener('blur', validateEmailField);
+
+    function getSelectedPositions() {
+      const boxes = document.querySelectorAll('input[name="position"]:checked');
+      return Array.from(boxes).map(cb => cb.value).join('، ');
+    }
+
+    function setSelectedPositions(savedValue) {
+      const parts = String(savedValue || '')
+        .split(/[،,]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const boxes = document.querySelectorAll('input[name="position"]');
+      boxes.forEach(cb => {
+        cb.checked = parts.includes(cb.value);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      callApi('getInitialData')
+        .then(res => {
+          directory = res.directory || [];
+          if (res.meetingTitle) {
+            currentMeetingTitle = res.meetingTitle;
+            document.getElementById('mainHeaderTitle').textContent = 'لقاءات العينة — ' + currentMeetingTitle;
+            document.getElementById('attendanceLabel').innerHTML =
+              'نرجو أنكم تبرمجون المشاركة في ' + currentMeetingTitle + ' <span class="req">*</span>';
+          }
+        })
+        .catch(err => {
+          showStatus('تعذر تحميل البيانات: ' + err.message, false);
+        });
+    });
+
+    const nameInput = document.getElementById('nameInput');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    nameInput.addEventListener('input', () => {
+      const q = nameInput.value.trim().toLowerCase();
+      suggestionsBox.innerHTML = '';
+      if (!q) {
+        suggestionsBox.style.display = 'none';
+        return;
+      }
+
+      const matches = directory.filter(p => p.name.toLowerCase().includes(q));
+      if (matches.length === 0) {
+        suggestionsBox.style.display = 'none';
+        return;
+      }
+
+      matches.forEach(person => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `<strong>${person.name}</strong><span class="suggestion-meta">${[person.faculty, person.position, person.positionDetail].filter(Boolean).join(' - ')}</span>`;
+        div.onclick = () => fillPerson(person);
+        suggestionsBox.appendChild(div);
+      });
+      suggestionsBox.style.display = 'block';
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrapper')) {
+        suggestionsBox.style.display = 'none';
+      }
+    });
+
+    function fillPerson(person) {
+      nameInput.value = person.name;
+      emailInput.value = person.email;
+      document.getElementById('whatsapp').value = person.whatsapp;
+      document.getElementById('faculty').value = person.faculty;
+      document.getElementById('role').value = person.role;
+      setSelectedPositions(person.position);
+      document.getElementById('positionDetail').value = person.positionDetail;
+      suggestionsBox.style.display = 'none';
+      validateEmailField();
+    }
+
+    function clearProfile() {
+      nameInput.value = '';
+      emailInput.value = '';
+      document.getElementById('whatsapp').value = '';
+      document.getElementById('faculty').value = '';
+      document.getElementById('role').value = '';
+      setSelectedPositions('');
+      document.getElementById('positionDetail').value = '';
+      validateEmailField();
+      nameInput.focus();
+    }
+
+    function togglePubField() {
+      const val = document.getElementById('hasPublication').value;
+      document.getElementById('pubDetailsBox').style.display = (val === 'نعم') ? 'block' : 'none';
+    }
+
+    function showThankYouScreen(attendanceChoice) {
+      form.style.display = 'none';
+      document.getElementById('headerBlock').style.display = 'none';
+      document.getElementById('status').style.display = 'none';
+
+      const followupBox = document.getElementById('attendingFollowupBox');
+      if (attendanceChoice === 'سأحضر ان شاء الله') {
+        followupBox.innerHTML = 'لقد اخترتم <strong>سأحضر ان شاء الله</strong> — سنتواصل معكم عبر البريد الإلكتروني لاحقاً لموافاتكم بالمعلومات الإضافية الخاصة باللقاء.';
+      } else {
+        followupBox.innerHTML = 'إذا اخترتم الحضور (<strong>سأحضر ان شاء الله</strong>)، سنتواصل معكم عبر البريد الإلكتروني لاحقاً لموافاتكم بالمعلومات الإضافية الخاصة باللقاء.';
+      }
+
+      document.getElementById('thankYouScreen').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToForm() {
+      document.getElementById('thankYouScreen').style.display = 'none';
+      document.getElementById('headerBlock').style.display = 'block';
+      form.style.display = 'block';
+      document.getElementById('status').style.display = 'none';
+      form.reset();
+      setSelectedPositions('');
+      togglePubField();
+      validateEmailField();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      if (!validateEmailField()) {
+        emailInput.focus();
+        showStatus('يرجى إدخال البريد الإلكتروني الشخصي وليس المهني (يُمنع استخدام بريد @univ-ghardaia).', false);
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      const chosenAttendance = document.getElementById('attendance').value;
+
+      const payload = {
+        meetingTitle: currentMeetingTitle,
+        attendance: chosenAttendance,
+        name: nameInput.value,
+        email: emailInput.value,
+        whatsapp: document.getElementById('whatsapp').value,
+        faculty: document.getElementById('faculty').value,
+        role: document.getElementById('role').value,
+        position: getSelectedPositions(),
+        positionDetail: document.getElementById('positionDetail').value,
+        hasPublication: document.getElementById('hasPublication').value,
+        publicationInfo: document.getElementById('publicationInfo').value,
+        agendaSuggestions: document.getElementById('agendaSuggestions').value
+      };
+
+      callApi('submitAttendance', payload)
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = 'تأكيد وإرسال';
+          if (res.ok) {
+            callApi('getInitialData').then(d => { directory = d.directory || []; });
+            showThankYouScreen(chosenAttendance);
+          } else {
+            showStatus(res.message, false);
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'تأكيد وإرسال';
+          showStatus('حدث خطأ أثناء الحفظ: ' + err.message, false);
+        });
+    });
+
+    function showStatus(msg, isOk) {
+      const box = document.getElementById('status');
+      box.textContent = msg;
+      box.className = isOk ? 'ok' : 'err';
+    }
+  </script>
+</body>
+</html>
