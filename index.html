@@ -120,37 +120,44 @@
       font-size: 13px;
       margin-top: 6px;
     }
-    .search-wrapper {
-      position: relative;
-    }
-    .suggestions {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      left: 0;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-top: none;
-      border-radius: 0 0 6px 6px;
-      max-height: 210px;
-      overflow-y: auto;
-      z-index: 20;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
-      display: none;
-    }
-    .suggestion-item {
-      padding: 10px 12px;
+    .btn-lookup {
+      margin-top: 8px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
       cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
       font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
     }
-    .suggestion-item:hover {
-      background: #eff6ff;
+    .btn-lookup:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
     }
-    .suggestion-meta {
+    #lookupMsg {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #lookupMsg.ok {
       display: block;
-      font-size: 12px;
-      color: #64748b;
+      background: #dcfce7;
+      color: #166534;
+    }
+    #lookupMsg.info {
+      display: block;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    #lookupMsg.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
     }
     .btn-clear {
       margin-top: 8px;
@@ -161,6 +168,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 13px;
+      font-family: inherit;
     }
     .btn-submit {
       width: 100%;
@@ -256,7 +264,7 @@
     <!-- Merged Single Header Block -->
     <div id="headerBlock">
       <h1 class="merged-title" id="mainHeaderTitle">لقاءات العينة — اللقاء الأول للموسم 2026/2027</h1>
-      <p class="sub">نرجو أنكم تبرمجون المشاركة في اللقاء؛ ابحث عن اسمك لاسترجاع بياناتك المحفوظة تلقائياً وتعديل ما تغيّر منها، أو أدخل اسمك مباشرة إذا كنت مشاركاً جديداً. الحقول الموسومة بـ (<span class="req">*</span>) إجبارية.</p>
+      <p class="sub">نرجو أنكم تبرمجون المشاركة في اللقاء؛ اكتب رقم الواتساب ثم اضغط «استرجاع بياناتي» لملء بياناتك المحفوظة تلقائياً وتعديل ما تغيّر منها، أو املأ الحقول مباشرة إذا كنت مشاركاً جديداً. الحقول الموسومة بـ (<span class="req">*</span>) إجبارية.</p>
     </div>
     <!-- Event Date & Venue Notice -->
 <div style="margin: 12px 0 18px; padding: 12px 16px; border-right: 4px solid #1d4ed8; background-color: #f8fafc; border-radius: 6px; text-align: center; line-height: 1.7;">
@@ -277,16 +285,18 @@
         </select>
       </div>
 
-      <!-- 2. Profile Information (Auto-filled & Editable) -->
+      <!-- 2. Profile Information (retrieved by phone number, editable) -->
       <div class="section-box">
         <div class="section-title">البيانات الشخصية والمهنية </div>
 
+        <label for="whatsapp">رقم هاتف الواتساب <span class="req">*</span></label>
+        <div class="field-note">اكتب رقمك ثم اضغط «استرجاع بياناتي»؛ إذا كنت مسجلاً من قبل ستُملأ بقية الحقول تلقائياً</div>
+        <input type="tel" id="whatsapp" required dir="ltr" style="text-align:right;" inputmode="tel" autocomplete="tel" placeholder="05 / 06 / 07 ...">
+        <button type="button" class="btn-lookup" id="lookupBtn" onclick="doLookup()">استرجاع بياناتي</button>
+        <div id="lookupMsg"></div>
+
         <label for="nameInput">الاسم و اللقب <span class="req">*</span></label>
-        <div class="search-wrapper">
-          <input type="text" id="nameInput" autocomplete="off" required placeholder="ابدأ بكتابة الاسم واللقب للبحث أو الإضافة...">
-          <div id="suggestions" class="suggestions"></div>
-        </div>
-        <button type="button" class="btn-clear" onclick="clearProfile()">مسح الحقول لإدخال مشارك جديد</button>
+        <input type="text" id="nameInput" autocomplete="off" required placeholder="الاسم واللقب">
 
         <label for="email">البريد الالكتروني <span class="req">*</span></label>
         <div class="field-note">البريد الشخصي وليس المهني</div>
@@ -294,9 +304,6 @@
         <div id="emailError" class="email-error">
           يرجى إدخال البريد الإلكتروني الشخصي وليس المهني (يُمنع استخدام بريد @univ-ghardaia).
         </div>
-
-        <label for="whatsapp">رقم هاتف الواتساب <span class="req">*</span></label>
-        <input type="text" id="whatsapp" required placeholder="05 / 06 / 07 ...">
 
         <label for="faculty">كلية الانتماء</label>
         <input type="text" id="faculty" placeholder="اسم الكلية">
@@ -339,6 +346,8 @@
 
         <label for="positionDetail">منصب آخر لم يرد في القائمة أعلاه، أو لديكم وصف وتدقيق لمنصبكم الحالي، مثل: مسؤول شعبة الكيمياء</label>
         <input type="text" id="positionDetail" placeholder="اكتب التدقيق أو المنصب الآخر هنا...">
+
+        <button type="button" class="btn-clear" onclick="clearProfile()">مسح الحقول لإدخال مشارك جديد</button>
       </div>
 
       <!-- 3. Meeting-Specific Questions (Not saved to permanent profile) -->
@@ -379,7 +388,6 @@
   </div>
 
   <script>
-    let directory = [];
     let currentMeetingTitle = 'اللقاء الأول للموسم 2026/2027';
 
     // ===== PASTE YOUR APPS SCRIPT /exec LINK HERE =====
@@ -396,11 +404,18 @@
     const form = document.getElementById('attendanceForm');
     const emailInput = document.getElementById('email');
     const emailError = document.getElementById('emailError');
+    const nameInput = document.getElementById('nameInput');
+    const whatsappInput = document.getElementById('whatsapp');
+    const lookupBtn = document.getElementById('lookupBtn');
+    const lookupMsg = document.getElementById('lookupMsg');
 
-    // Prevent Enter key from accidentally submitting the form when typing in inputs
+    // Enter key: in the phone field it runs the lookup; elsewhere it must not submit the form
     form.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
         e.preventDefault();
+        if (e.target === whatsappInput) {
+          doLookup();
+        }
       }
     });
 
@@ -440,10 +455,10 @@
       });
     }
 
+    // Load only the meeting title (no participant list is sent to the page)
     window.addEventListener('DOMContentLoaded', () => {
       callApi('getInitialData')
         .then(res => {
-          directory = res.directory || [];
           if (res.meetingTitle) {
             currentMeetingTitle = res.meetingTitle;
             document.getElementById('mainHeaderTitle').textContent = 'لقاءات العينة — ' + currentMeetingTitle;
@@ -456,61 +471,69 @@
         });
     });
 
-    const nameInput = document.getElementById('nameInput');
-    const suggestionsBox = document.getElementById('suggestions');
+    // ----- Lookup by phone number -----
+    function setLookupMsg(text, type) {
+      if (!text) {
+        lookupMsg.className = '';
+        lookupMsg.textContent = '';
+        return;
+      }
+      lookupMsg.className = type;
+      lookupMsg.textContent = text;
+    }
 
-    nameInput.addEventListener('input', () => {
-      const q = nameInput.value.trim().toLowerCase();
-      suggestionsBox.innerHTML = '';
-      if (!q) {
-        suggestionsBox.style.display = 'none';
+    function doLookup() {
+      const phone = whatsappInput.value.trim();
+      if (phone.replace(/\D/g, '').length < 9) {
+        setLookupMsg('يرجى إدخال رقم هاتف صحيح (9 أرقام على الأقل).', 'err');
         return;
       }
 
-      const matches = directory.filter(p => p.name.toLowerCase().includes(q));
-      if (matches.length === 0) {
-        suggestionsBox.style.display = 'none';
-        return;
-      }
+      lookupBtn.disabled = true;
+      lookupBtn.textContent = 'جاري البحث...';
+      setLookupMsg('', '');
 
-      matches.forEach(person => {
-        const div = document.createElement('div');
-        div.className = 'suggestion-item';
-        div.innerHTML = `<strong>${person.name}</strong><span class="suggestion-meta">${[person.faculty, person.position, person.positionDetail].filter(Boolean).join(' - ')}</span>`;
-        div.onclick = () => fillPerson(person);
-        suggestionsBox.appendChild(div);
-      });
-      suggestionsBox.style.display = 'block';
-    });
-
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.search-wrapper')) {
-        suggestionsBox.style.display = 'none';
-      }
-    });
+      callApi('lookupByPhone', phone)
+        .then(res => {
+          lookupBtn.disabled = false;
+          lookupBtn.textContent = 'استرجاع بياناتي';
+          if (!res.ok) {
+            setLookupMsg(res.message, 'err');
+          } else if (res.found) {
+            fillPerson(res.person);
+            setLookupMsg('تم العثور على بياناتك. راجعها وعدّل ما تغيّر منها.', 'ok');
+          } else {
+            setLookupMsg('لم نجد هذا الرقم في السجل. يرجى ملء بقية الحقول.', 'info');
+          }
+        })
+        .catch(err => {
+          lookupBtn.disabled = false;
+          lookupBtn.textContent = 'استرجاع بياناتي';
+          setLookupMsg('تعذر البحث: ' + err.message, 'err');
+        });
+    }
 
     function fillPerson(person) {
       nameInput.value = person.name;
       emailInput.value = person.email;
-      document.getElementById('whatsapp').value = person.whatsapp;
       document.getElementById('faculty').value = person.faculty;
       document.getElementById('role').value = person.role;
       setSelectedPositions(person.position);
       document.getElementById('positionDetail').value = person.positionDetail;
-      suggestionsBox.style.display = 'none';
       validateEmailField();
     }
 
     function clearProfile() {
+      whatsappInput.value = '';
       nameInput.value = '';
       emailInput.value = '';
-      document.getElementById('whatsapp').value = '';
       document.getElementById('faculty').value = '';
       document.getElementById('role').value = '';
       setSelectedPositions('');
       document.getElementById('positionDetail').value = '';
+      setLookupMsg('', '');
       validateEmailField();
-      nameInput.focus();
+      whatsappInput.focus();
     }
 
     function togglePubField() {
@@ -541,6 +564,7 @@
       document.getElementById('status').style.display = 'none';
       form.reset();
       setSelectedPositions('');
+      setLookupMsg('', '');
       togglePubField();
       validateEmailField();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -566,7 +590,7 @@
         attendance: chosenAttendance,
         name: nameInput.value,
         email: emailInput.value,
-        whatsapp: document.getElementById('whatsapp').value,
+        whatsapp: whatsappInput.value,
         faculty: document.getElementById('faculty').value,
         role: document.getElementById('role').value,
         position: getSelectedPositions(),
@@ -581,7 +605,6 @@
           btn.disabled = false;
           btn.textContent = 'تأكيد وإرسال';
           if (res.ok) {
-            callApi('getInitialData').then(d => { directory = d.directory || []; });
             showThankYouScreen(chosenAttendance);
           } else {
             showStatus(res.message, false);
